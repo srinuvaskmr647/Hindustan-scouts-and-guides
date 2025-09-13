@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindustan Scouts & Guides - Trainer Scheduling System</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏕️ Hindustan Scouts & Guides</h1>
+            <p>Trainer Scheduling & Management System</p>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard</div>
+            <div class="nav-tab" onclick="switchTab('schedule')">📅 Schedule</div>
+            <div class="nav-tab" onclick="switchTab('trainers')">👥 Trainers</div>
+            <div class="nav-tab" onclick="switchTab('schools')">🏫 Schools</div>
+            <div class="nav-tab" onclick="switchTab('reports')">📈 Reports</div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <h2>Dashboard Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTrainers">0</div>
+                    <div>Total Trainers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalSchools">47</div>
+                    <div>Available Schools</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="assignedSchools">0</div>
+                    <div>Assigned Schools</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalStudents">0</div>
+                    <div>Total Students</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Section -->
+            <div style="background: white; padding: 25px; border-radius: 15px; margin: 20px 0; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                <h3>⚡ Quick Actions</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 15px;">
+                    
+                    <div style="border: 2px dashed #667eea; border-radius: 10px; padding: 20px; text-align: center; background: #f8f9ff;">
+                        <h4>👥 Add Trainers</h4>
+                        <button class="btn" onclick="openModal('addTrainerModal')" style="margin: 5px;">➕ Add Single Trainer</button>
+                    </div>
+
+                    <div style="border: 2px dashed #00b894; border-radius: 10px; padding: 20px; text-align: center; background: #f0fdf9;">
+                        <h4>📅 Add Assignments</h4>
+                        <button class="btn" onclick="openModal('assignSchoolModal')" style="margin: 5px;">➕ Single Assignment</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="export-buttons">
+                <button class="btn" onclick="openModal('exportModal')">📤 Export Data</button>
+                <button class="btn" onclick="openModal('importModal')">📥 Import Data</button>
+                <button class="btn" onclick="printSchedule()">🖨️ Print Schedule</button>
+                <button class="btn btn-secondary" onclick="loadSampleData()">👥 Load Official Trainers</button>
+                <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+            </div>
+
+            <div>
+                <h3>Recent Activity</h3>
+                <div id="recentActivity">
+                    <p>No recent activity. Start by adding trainers and assignments!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedule Tab -->
+        <div id="schedule" class="tab-content">
+            <h2>Weekly Schedule Overview</h2>
+            
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #d5f4e6;"></div>
+                    <span>Free</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ffeaa7;"></div>
+                    <span>Engaged</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ff7675;"></div>
+                    <span>Conflict</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ddd;"></div>
+                    <span>Unavailable</span>
+                </div>
+            </div>
+
+            <div id="scheduleCalendar" class="calendar-grid">
+                <!-- Calendar will be generated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Trainers Tab -->
+        <div id="trainers" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Trainer Management</h2>
+                <button class="btn" onclick="openModal('addTrainerModal')">➕ Add Trainer</button>
+            </div>
+
+            <input type="text" class="search-box" placeholder="🔍 Search trainers..." onkeyup="searchTrainers(this.value)">
+
+            <div id="trainersList" class="trainer-list">
+                <!-- Trainers will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Schools Tab -->
+        <div id="schools" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>School Assignments</h2>
+                <button class="btn" onclick="openModal('assignSchoolModal')">➕ Assign School</button>
+            </div>
+
+            <input type="text" class="search-box" placeholder="🔍 Search schools..." onkeyup="searchSchools(this.value)">
+
+            <div id="schoolsList">
+                <!-- Schools will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content">
+            <h2>Reports & Analytics</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="utilizationRate">0%</div>
+                    <div>Trainer Utilization</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgStudentsPerTrainer">0</div>
+                    <div>Avg Students/Trainer</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="conflictCount">0</div>
+                    <div>Scheduling Conflicts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="unassignedSchools">47</div>
+                    <div>Unassigned Schools</div>
+                </div>
+            </div>
+
+            <div>
+                <h3>Detailed Reports</h3>
+                <button class="btn" onclick="generateWeeklyReport()">📊 Weekly Report</button>
+                <button class="btn" onclick="generateTrainerReport()">👥 Trainer Report</button>
+                <button class="btn" onclick="generateConflictReport()">⚠️ Conflict Report</button>
+            </div>
+
+            <div id="reportOutput" style="margin-top: 20px;">
+                <!-- Report output will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Trainer Modal -->
+    <div id="addTrainerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('addTrainerModal')">&times;</span>
+            <h2>Add New Trainer</h2>
+            <form onsubmit="addTrainer(event)">
+                <div class="form-group">
+                    <label for="trainerName">Trainer Name:</label>
+                    <input type="text" id="trainerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="trainerEmail">Email:</label>
+                    <input type="email" id="trainerEmail">
+                </div>
+                <div class="form-group">
+                    <label for="trainerPhone">Phone:</label>
+                    <input type="tel" id="trainerPhone">
+                </div>
+                <div class="form-group">
+                    <label for="trainerAadhar">Aadhar Card Number:</label>
+                    <input type="text" id="trainerAadhar" pattern="[0-9]{12}" placeholder="12-digit Aadhar number">
+                </div>
+                <button type="submit" class="btn">Add Trainer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Export Data Modal -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('exportModal')">&times;</span>
+            <h2>📤 Export Data</h2>
+            <p>Choose what data you want to export</p>
+            
+            <div style="display: grid; gap: 15px; margin: 25px 0;">
+                <button class="btn export-btn" onclick="exportTrainers()" style="padding: 15px; text-align: left;">
+                    <strong>👥 Export Trainers</strong><br>
+                    <small>Names, contact details, and summary statistics</small>
+                </button>
+                
+                <button class="btn export-btn" onclick="exportAssignments()" style="padding: 15px; text-align: left;">
+                    <strong>📅 Export Assignments</strong><br>
+                    <small>School assignments with trainer details</small>
+                </button>
+                
+                <button class="btn export-btn" onclick="exportSchedule()" style="padding: 15px; text-align: left;">
+                    <strong>📋 Export Weekly Schedule</strong><br>
+                    <small>Complete weekly schedule in grid format</small>
+                </button>
+                
+                <button class="btn export-btn" onclick="exportComplete()" style="padding: 15px; text-align: left;">
+                    <strong>📊 Export Everything</strong><br>
+                    <small>All data combined in one file</small>
+                </button>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 20px;">
+                <h4>📈 Current Data Summary:</h4>
+                <p><strong>Trainers:</strong> <span id="exportTrainerCount">0</span> records</p>
+                <p><strong>Assignments:</strong> <span id="exportAssignmentCount">0</span> records</p>
+                <p><strong>Schools Covered:</strong> <span id="exportSchoolCount">0</span> out of 47</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Data Modal -->
+    <div id="importModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close" onclick="closeModal('importModal')">&times;</span>
+            <h2>📥 Import Data</h2>
+            <p>Upload CSV files to import trainers or assignments</p>
+            
+            <!-- Import Type Selection -->
+            <div class="form-group">
+                <label>What are you importing?</label>
+                <div style="display: flex; gap: 10px; margin: 10px 0; flex-wrap: wrap;">
+                    <button class="btn import-type-btn" id="importTrainersBtn" onclick="setImportType('trainers')">👥 Trainers</button>
+                    <button class="btn btn-secondary import-type-btn" id="importAssignmentsBtn" onclick="setImportType('assignments')">📅 Assignments</button>
+                    <button class="btn btn-secondary import-type-btn" id="importEverythingBtn" onclick="setImportType('everything')">📊 Everything</button>
+                </div>
+            </div>
+
+            <!-- File Upload Area -->
+            <div class="form-group">
+                <label for="importFile">Select CSV File:</label>
+                <div style="border: 2px dashed #ddd; border-radius: 10px; padding: 30px; text-align: center; margin: 10px 0; cursor: pointer; transition: all 0.3s ease;"
+                     id="importDropZone" onclick="document.getElementById('importFile').click()"
+                     ondrop="handleFileDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                    <div style="font-size: 2em; margin-bottom: 10px;">📁</div>
+                    <p><strong>Click to browse</strong> or drag & drop your CSV file here</p>
+                    <small style="color: #666;">Supported: .csv files only</small>
+                </div>
+                <input type="file" id="importFile" accept=".csv" style="display: none;" onchange="handleFileSelect(event)">
+            </div>
+
+            <!-- Format Information -->
+            <div id="trainerFormat" style="display: block; background: #f0f9ff; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <h4>👥 Trainer CSV Format:</h4>
+                <p><strong>Required:</strong> Name</p>
+                <p><strong>Optional:</strong> Email, Phone, Aadhar</p>
+                <div style="background: white; padding: 10px; border-radius: 5px; font-family: monospace; margin: 10px 0;">
+Name,Email,Phone,Aadhar<br>
+JADI RAVINDER,ravinderjadi939@gmail.com,9515726476,271131479373<br>
+THIRUPATHI VISHNUVARDHAN,vishnuthirupathi63@gmail.com,8919996323,495714608022
+                </div>
+                <button class="btn btn-secondary" onclick="downloadTemplate('trainers')">📥 Download Template</button>
+            </div>
+
+            <div id="assignmentFormat" style="display: none; background: #f0fdf9; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <h4>📅 Assignment CSV Format:</h4>
+                <p><strong>Required:</strong> TrainerName, SchoolName, Day, StartTime, EndTime, StudentCount</p>
+                <div style="background: white; padding: 10px; border-radius: 5px; font-family: monospace; margin: 10px 0;">
+TrainerName,SchoolName,Day,StartTime,EndTime,StudentCount<br>
+JADI RAVINDER,Academic Heights,monday,09:00,11:00,30<br>
+THIRUPATHI VISHNUVARDHAN,Primes,tuesday,14:00,16:00,25
+                </div>
+                <p><strong>Valid Days:</strong> monday, tuesday, wednesday, thursday, friday, saturday, sunday</p>
+                <button class="btn btn-secondary" onclick="downloadTemplate('assignments')">📥 Download Template</button>
+            </div>
+
+            <div id="everythingFormat" style="display: none; background: #fdf0f9; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <h4>📊 Everything CSV Format:</h4>
+                <p><strong>Required:</strong> TrainerName, TrainerEmail, TrainerPhone, TrainerAadhar, SchoolName, Day, StartTime, EndTime, StudentCount</p>
+                <div style="background: white; padding: 10px; border-radius: 5px; font-family: monospace; margin: 10px 0;">
+TrainerName,TrainerEmail,TrainerPhone,TrainerAadhar,SchoolName,Day,StartTime,EndTime,StudentCount<br>
+JADI RAVINDER,ravinderjadi939@gmail.com,9515726476,271131479373,Academic Heights,monday,09:00,11:00,30<br>
+THIRUPATHI VISHNUVARDHAN,vishnuthirupathi63@gmail.com,8919996323,495714608022,Primes,tuesday,14:00,16:00,25
+                </div>
+                <p><strong>Note:</strong> This will create/update trainers and their assignments in one go</p>
+                <button class="btn btn-secondary" onclick="downloadTemplate('everything')">📥 Download Template</button>
+            </div>
+
+            <!-- Preview Area -->
+            <div id="importPreview" style="display: none; margin: 20px 0;">
+                <h4>📋 Preview (First 5 rows):</h4>
+                <div id="previewTable" style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 5px; padding: 10px; background: #f8f9fa;"></div>
+                <p style="margin-top: 10px;"><strong>Ready to import:</strong> <span id="previewCount">0</span> records</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="clearImport()">Clear</button>
+                <button class="btn btn-secondary" onclick="closeModal('importModal')">Cancel</button>
+                <button class="btn" id="importBtn" onclick="processImport()" disabled>Import Data</button>
+            </div>
+
+            <!-- Results Area -->
+            <div id="importResults" style="display: none; margin-top: 20px;">
+                <div id="importResultsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Trainer Modal -->
+    <div id="editTrainerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editTrainerModal')">&times;</span>
+            <h2>Edit Trainer</h2>
+            <form onsubmit="updateTrainer(event)">
+                <input type="hidden" id="editTrainerId">
+                <div class="form-group">
+                    <label for="editTrainerName">Trainer Name:</label>
+                    <input type="text" id="editTrainerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editTrainerEmail">Email:</label>
+                    <input type="email" id="editTrainerEmail">
+                </div>
+                <div class="form-group">
+                    <label for="editTrainerPhone">Phone:</label>
+                    <input type="tel" id="editTrainerPhone">
+                </div>
+                <div class="form-group">
+                    <label for="editTrainerAadhar">Aadhar Card Number:</label>
+                    <input type="text" id="editTrainerAadhar" pattern="[0-9]{12}" placeholder="12-digit Aadhar number">
+                </div>
+                <button type="submit" class="btn">Update Trainer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Assignment Modal -->
+    <div id="editAssignmentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editAssignmentModal')">&times;</span>
+            <h2>Edit Assignment</h2>
+            <form onsubmit="updateAssignment(event)">
+                <input type="hidden" id="editAssignmentId">
+                <div class="form-group">
+                    <label for="editAssignTrainer">Trainer:</label>
+                    <select id="editAssignTrainer" required>
+                        <option value="">Choose a trainer...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editAssignSchoolName">School:</label>
+                    <select id="editAssignSchoolName" required>
+                        <option value="">Choose a school...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editAssignDay">Day:</label>
+                    <select id="editAssignDay" required>
+                        <option value="">Choose a day...</option>
+                        <option value="monday">Monday</option>
+                        <option value="tuesday">Tuesday</option>
+                        <option value="wednesday">Wednesday</option>
+                        <option value="thursday">Thursday</option>
+                        <option value="friday">Friday</option>
+                        <option value="saturday">Saturday</option>
+                        <option value="sunday">Sunday</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editAssignStartTime">Start Time:</label>
+                    <input type="time" id="editAssignStartTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="editAssignEndTime">End Time:</label>
+                    <input type="time" id="editAssignEndTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="editStudentCount">Number of Students:</label>
+                    <input type="number" id="editStudentCount" min="1" required>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn">Update Assignment</button>
+                    <button type="button" class="btn btn-danger" onclick="deleteAssignmentFromEdit()">Delete Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign School Modal -->
+    <div id="assignSchoolModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('assignSchoolModal')">&times;</span>
+            <h2>Assign School to Trainer</h2>
+            <form onsubmit="assignSchool(event)">
+                <div class="form-group">
+                    <label for="assignTrainer">Select Trainer:</label>
+                    <select id="assignTrainer" required>
+                        <option value="">Choose a trainer...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="assignSchoolName">Select School:</label>
+                    <select id="assignSchoolName" required>
+                        <option value="">Choose a school...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="assignDay">Day:</label>
+                    <select id="assignDay" required>
+                        <option value="">Choose a day...</option>
+                        <option value="monday">Monday</option>
+                        <option value="tuesday">Tuesday</option>
+                        <option value="wednesday">Wednesday</option>
+                        <option value="thursday">Thursday</option>
+                        <option value="friday">Friday</option>
+                        <option value="saturday">Saturday</option>
+                        <option value="sunday">Sunday</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="assignStartTime">Start Time:</label>
+                    <input type="time" id="assignStartTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="assignEndTime">End Time:</label>
+                    <input type="time" id="assignEndTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="studentCount">Number of Students:</label>
+                    <input type="number" id="studentCount" min="1" required>
+                </div>
+                <button type="submit" class="btn">Assign School</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
